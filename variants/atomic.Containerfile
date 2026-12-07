@@ -6,66 +6,78 @@ ARG HASH
 
 FROM arkes:graphical
 
-RUN /usr/lib/system/package_layer \
-  adw-gtk-theme \
-  awww \
-  bluez-utils \
-  bootvine \
-  brightnessctl \
-  cups \
-  cups-pdf \
-  dex \
-  flatpak-xdg-utils \
-  fuzzel \
-  fwupd \
-  fprintd \
-  gamescope \
-  ghostty \
-  gnome-disk-utility \
-  gnome-keyring \
-  gnome-power-manager \
-  gnome-software \
-  greetd-tuigreet \
-  hypridle \
-  hyprlock \
-  libnotify \
-  nautilus \
-  networkmanager-dmenu \
-  niri \
-  nm-connection-editor \
-  noto-fonts-cjk \
-  noto-fonts-emoji \
-  nwg-clipman \
-  pipewire-audio \
-  pipewire-pulse \
-  polkit-gnome \
-  power-profiles-daemon \
-  python-numpy \
-  swaync \
-  system-config-printer \
-  ttf-dejavu-nerd \
-  ttf-roboto-mono-nerd \
-  waybar \
-  xdg-desktop-portal-gnome \
-  xwayland-satellite \
-  wtype \
-  gnome-control-center \
-  --aur \
-  python-imageio-ffmpeg \
-  python-screeninfo \
-  waypaper \
-  syshud \
-  overskride \
-  distroshelf \
-  pwvucontrol \
-  wego \
-  prelockd \
-  --rm \
-  distroshelf-debug \
-  pwvucontrol-debug \
-  overskride-debug \
-  syshud-debug \
-  wego-debug
+RUN <<EOT
+  /usr/lib/system/package_layer \
+    adw-gtk-theme \
+    awww \
+    bluez-utils \
+    bootvine \
+    brightnessctl \
+    cups \
+    cups-pdf \
+    dex \
+    flatpak-xdg-utils \
+    fuzzel \
+    fwupd \
+    fprintd \
+    gamescope \
+    ghostty \
+    gnome-disk-utility \
+    gnome-keyring \
+    gnome-power-manager \
+    gnome-software \
+    greetd-tuigreet \
+    hypridle \
+    hyprlock \
+    libnotify \
+    nautilus \
+    networkmanager-dmenu \
+    niri \
+    nm-connection-editor \
+    noto-fonts-cjk \
+    noto-fonts-emoji \
+    nwg-clipman \
+    pipewire-audio \
+    pipewire-pulse \
+    polkit-gnome \
+    power-profiles-daemon \
+    python-numpy \
+    swaync \
+    system-config-printer \
+    ttf-dejavu-nerd \
+    ttf-roboto-mono-nerd \
+    waybar \
+    xdg-desktop-portal-gnome \
+    xwayland-satellite \
+    wtype \
+    gnome-control-center \
+    --aur \
+    python-imageio-ffmpeg \
+    python-screeninfo \
+    waypaper \
+    syshud \
+    overskride \
+    distroshelf \
+    pwvucontrol \
+    wego \
+    prelockd \
+    --rm \
+    distroshelf-debug \
+    pwvucontrol-debug \
+    overskride-debug \
+    syshud-debug \
+    wego-debug
+  echo "[system] Removing gnome/plasma sessions"
+  rm \
+    /usr/share/wayland-sessions/gnome.desktop \
+    /usr/share/wayland-sessions/plasma.desktop \
+    /usr/bin/gnome-session \
+    /usr/bin/startplasma-wayland
+  rm -r \
+    /usr/share/plasma/wallpapers \
+    /usr/share/plasma/plasmoids \
+    /usr/share/plasma/avatars
+ EOT
 
 RUN <<EOT
   set -e
