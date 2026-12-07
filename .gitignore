@@ -7,3 +7,4 @@ tools/dockerfile2llbjson/dockerfile2llbjson
 .local/
 .pi/
 .codebase-index/
+.obsidian/
