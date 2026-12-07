@@ -48,6 +48,8 @@ RUN /usr/lib/system/package_layer \
   waybar \
   xdg-desktop-portal-gnome \
   xwayland-satellite \
+  wtype \
+  gnome-control-center \
   --aur \
   python-imageio-ffmpeg \
   python-screeninfo \
