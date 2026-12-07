@@ -7,6 +7,7 @@ ARG HASH
 FROM arkes:graphical
 
 RUN <<EOT
+  set -e
   /usr/lib/system/package_layer \
     adw-gtk-theme \
     awww \
@@ -67,17 +68,11 @@ RUN <<EOT
     overskride-debug \
     syshud-debug \
     wego-debug
-  echo "[system] Removing gnome/plasma sessions"
+  echo "[system] Removing gnome-session"
   rm \
     /usr/share/wayland-sessions/gnome.desktop \
-    /usr/share/wayland-sessions/plasma.desktop \
-    /usr/bin/gnome-session \
-    /usr/bin/startplasma-wayland
-  rm -r \
-    /usr/share/plasma/wallpapers \
-    /usr/share/plasma/plasmoids \
-    /usr/share/plasma/avatars
- EOT
+    /usr/bin/gnome-session
+EOT
 
 RUN <<EOT
   set -e
