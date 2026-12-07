@@ -7,6 +7,7 @@ ARG HASH
 FROM arkes:graphical
 
 RUN <<EOT
+  set -e
   /usr/lib/system/package_layer \
     adw-gtk-theme \
     awww \
