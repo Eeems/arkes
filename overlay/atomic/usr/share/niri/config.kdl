@@ -255,3 +255,4 @@ binds {
 }
 include "monitors.kdl"
 include "animations.kdl"
+include "shortcuts.kdl"
