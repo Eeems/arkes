@@ -9,7 +9,7 @@ from typing import (
     cast,
 )
 
-from ..system import execute
+from ..exec import execute
 
 kwds: dict[str, str] = {}
 

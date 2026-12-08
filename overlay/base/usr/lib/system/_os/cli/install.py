@@ -16,6 +16,7 @@ from typing import (
 )
 
 from .. import OS_NAME
+from ..exec import execute
 from ..ostree import (
     commit_export,
     deploy,
@@ -32,7 +33,6 @@ from ..podman import (
 )
 from ..system import (
     baseImage,
-    execute,
     is_root,
 )
 

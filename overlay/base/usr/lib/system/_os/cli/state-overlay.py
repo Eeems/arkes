@@ -9,7 +9,8 @@ from typing import cast
 
 import xattr  # pyright:ignore [reportMissingTypeStubs]
 
-from ..system import execute, is_root
+from ..exec import execute
+from ..system import is_root
 
 xattrList = cast(
     Callable[[str], list[bytes]],

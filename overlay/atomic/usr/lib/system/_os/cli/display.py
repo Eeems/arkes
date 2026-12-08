@@ -10,12 +10,12 @@ from typing import (
     cast,
 )
 
+from ..exec import chronic
 from ..niri import (
     getOutputs,
     getOutputScale,
     setOutputScale,
 )
-from ..system import chronic
 
 kwds = {"help": "Control system display"}
 

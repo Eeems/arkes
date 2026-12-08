@@ -8,11 +8,9 @@ from typing import (
     cast,
 )
 
+from ..exec import execute
 from ..ostree import update_loader_entries
-from ..system import (
-    execute,
-    is_root,
-)
+from ..system import is_root
 
 kwds = {"help": "Make the current deploy mutable"}
 

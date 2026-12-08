@@ -46,15 +46,17 @@ _ = shutil.copystat("overlay/base/usr/bin/os", os.path.join(_osDir, "bin/os"))
 sys.path.append(os.path.join(_osDir, "lib/system"))
 
 import _os  # pyright:ignore [reportMissingImports]
+import _os.exec  # pyright:ignore [reportMissingImports]
+import _os.filesystem  # pyright:ignore [reportMissingImports]
 import _os.podman  # pyright:ignore [reportMissingImports]
 import _os.system  # pyright:ignore [reportMissingImports]
 
 podman = cast(Callable[..., None], _os.podman.podman)  # pyright:ignore [reportUnknownMemberType]
 podman_cmd = cast(Callable[..., list[str]], _os.podman.podman_cmd)  # pyright:ignore [reportUnknownMemberType]
-_execute = cast(Callable[..., int], _os.system._execute)  # pyright:ignore [reportUnknownMemberType]
-execute = cast(Callable[..., None], _os.system.execute)  # pyright:ignore [reportUnknownMemberType]
-execute_pipe = cast(Callable[..., None], _os.system.execute_pipe)  # pyright:ignore [reportUnknownMemberType]
-chronic = cast(Callable[..., None], _os.system.chronic)  # pyright:ignore [reportUnknownMemberType]
+_execute = cast(Callable[..., int], _os.exec._execute)  # pyright:ignore [reportUnknownMemberType]
+execute = cast(Callable[..., None], _os.exec.execute)  # pyright:ignore [reportUnknownMemberType]
+execute_pipe = cast(Callable[..., None], _os.exec.execute_pipe)  # pyright:ignore [reportUnknownMemberType]
+chronic = cast(Callable[..., None], _os.exec.chronic)  # pyright:ignore [reportUnknownMemberType]
 in_system = cast(Callable[..., int], _os.podman.in_system)  # pyright:ignore [reportUnknownMemberType]
 in_system_output = cast(Callable[..., bytes], _os.podman.in_system_output)  # pyright:ignore [reportUnknownMemberType]
 is_root = cast(Callable[[], bool], _os.system.is_root)  # pyright:ignore [reportUnknownMemberType]
@@ -66,7 +68,7 @@ hex_to_base62 = cast(Callable[[str], str], _os.podman.hex_to_base62)  # pyright:
 escape_label = cast(Callable[[str], str], _os.podman.escape_label)  # pyright: ignore[reportUnknownMemberType]
 image_digest = cast(Callable[[str, bool, bool], str], _os.podman.image_digest)  # pyright:ignore [reportUnknownMemberType]
 image_qualified_name = cast(Callable[[str], str], _os.podman.image_qualified_name)  # pyright:ignore [reportUnknownMemberType]
-file_hash = cast(Callable[[str], str], _os.system.file_hash)  # pyright:ignore [reportUnknownMemberType]
+file_hash = cast(Callable[[str], str], _os.filesystem.file_hash)  # pyright:ignore [reportUnknownMemberType]
 base_images = cast(
     Callable[[str, dict[str, str] | None], Iterable[str]],
     _os.podman.base_images,  # pyright:ignore [reportUnknownMemberType]

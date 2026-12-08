@@ -14,17 +14,15 @@ from typing import (
 )
 
 from ..console import bytes_to_stdout
+from ..exec import wait_for_processes
+from ..filesystem import file_hash
 from ..ostree import (
     Deployment,
     deployments,
     ostree,
 )
 from ..podman import context_hash
-from ..system import (
-    file_hash,
-    is_root,
-    wait_for_processes,
-)
+from ..system import is_root
 from .status import (
     InvalidIndex,
     get_index,

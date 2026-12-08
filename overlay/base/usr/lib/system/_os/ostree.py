@@ -21,12 +21,14 @@ from .console import (
     bytes_to_stderr,
     bytes_to_stdout,
 )
-from .system import (
+from .exec import (
     _execute,  # pyright:ignore [reportPrivateUsage]
-    baseImage,
     execute,
+)
+from .filesystem import mount
+from .system import (
+    baseImage,
     is_root,
-    mount,
 )
 
 gi.require_version("OSTree", "1.0")  # pyright: ignore[reportUnknownMemberType]
