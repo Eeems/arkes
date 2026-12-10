@@ -96,7 +96,6 @@ def commit_export(
     onstdout: Callable[[bytes], None] = bytes_to_stdout,
     onstderr: Callable[[bytes], None] = bytes_to_stderr,
 ) -> None:
-    from .ostree import ostree_cmd  # noqa: PLC0415
     from .podman import export_stream  # noqa: PLC0415
 
     with export_stream(
