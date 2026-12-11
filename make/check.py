@@ -176,13 +176,16 @@ def command(args: Namespace) -> None:
     )
 
     def run_cmd(cmd: list[str], cwd: str | None = None) -> tuple[int, str, str]:
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            check=False,
-            cwd=cwd,
-        )
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=cwd,
+            )
+        except OSError as exc:
+            return 127, "", f"{shlex.join(cmd)}: {exc}\n"
         return proc.returncode, proc.stdout, proc.stderr
 
     bash_files: list[str] = []
@@ -232,12 +235,21 @@ def command(args: Namespace) -> None:
 
     def regen_task(name: str, check: list[str], update: list[str]) -> Task:
         def task() -> tuple[bool, str]:
-            res, _, _ = run_cmd(check)
+            res, stdout, stderr = run_cmd(check)
             if res != 2:
-                return bool(res), f"{shlex.join(check)} exited with {res}"
+                return (
+                    bool(res),
+                    f"{shlex.join(check)} exited with {res}\n{stdout}{stderr}",
+                )
 
-            res, _, _ = run_cmd(update)
-            return bool(res), f"{shlex.join(update)} exited with {res}"
+            if not fix:
+                return True, f"{name} is out of date"
+
+            res, stdout, stderr = run_cmd(update)
+            return (
+                bool(res),
+                f"{shlex.join(update)} exited with {res}\n{stdout}{stderr}",
+            )
 
         return name, task
 
@@ -268,9 +280,14 @@ def command(args: Namespace) -> None:
 
     if shutil.which("gofmt"):
         fixes.append(cmd_task("gofmt", ["gofmt", "-w", "tools/dockerfile2llbjson"]))
-        checks.append(
-            cmd_task("gofmt", ["gofmt", "-e", "-d", "tools/dockerfile2llbjson"])
-        )
+
+        def gofmt_check() -> tuple[bool, str]:
+            cmd = ["gofmt", "-e", "-d", "tools/dockerfile2llbjson"]
+            res, stdout, stderr = run_cmd(cmd)
+            detail = f"{shlex.join(cmd)} exited with {res}\n{stdout}{stderr}"
+            return bool(res) or bool(stdout) or bool(stderr), detail
+
+        checks.append(("gofmt", gofmt_check))
 
     if shutil.which("go"):
         if fix:
@@ -280,9 +297,6 @@ def command(args: Namespace) -> None:
                 )
             )
         checks.append(cmd_task("go-vet", ["go", "vet"], "tools/dockerfile2llbjson"))
-
-    if shutil.which("actionlint"):
-        checks.append(cmd_task("actionlint", ["actionlint"]))
 
     if shutil.which("shfmt") and bash_files:
         fixes.append(cmd_task("shfmt", ["shfmt", "-i=2", "-w", *bash_files]))
@@ -335,6 +349,12 @@ def command(args: Namespace) -> None:
     # readers over the same files.
     fix_failed = run_tasks(fixes if fix else [], "Applying fixes")
     failed = run_tasks(checks, "Running checks") or fix_failed
+
+    if shutil.which("actionlint"):
+        failed = (
+            run_tasks([cmd_task("actionlint", ["actionlint"])], "Running checks")
+            or failed
+        )
 
     if failed:
         print("[check] One or more checks failed", file=sys.stderr)
