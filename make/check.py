@@ -10,6 +10,15 @@ from argparse import (
     ArgumentParser,
     Namespace,
 )
+from collections.abc import (
+    Callable,
+)
+from concurrent.futures import (
+    ThreadPoolExecutor,
+)
+from time import (
+    sleep,
+)
 from typing import (
     Any,
     cast,
@@ -20,12 +29,8 @@ from . import (
     OS_NAME,
     REGISTRY,
     REPO,
-    _execute,  # pyright: ignore[reportPrivateUsage]
     _osDir,  # pyright: ignore[reportPrivateUsage]
-    bytes_to_stderr,
-    bytes_to_stdout,
     chronic,
-    execute_pipe,
     image_qualified_name,
 )
 from .boot import (
@@ -142,78 +147,49 @@ def command(args: Namespace) -> None:
     if failed:
         sys.exit(1)
 
-    if shutil.which("niri") is not None:
-        print("[check] Checking niri config", file=sys.stderr)
-        cmd = shlex.join(
+    print("[check] Setting up venv", file=sys.stderr)
+    if not os.path.exists(".venv/bin/activate"):
+        chronic("python", "-m", "venv", "--system-site-packages", ".venv")
+
+    chronic(
+        "bash",
+        "-ec",
+        ";".join(
             [
-                "niri",
-                "validate",
-                "--config=overlay/atomic/usr/share/niri/config.kdl",
+                "source .venv/bin/activate",
+                "python -m ensurepip",
+                "pip install "
+                + " ".join(
+                    [
+                        "ruff",
+                        "basedpyright",
+                        "requests",
+                        "dbus-python",
+                        "PyGObject",
+                        "pyxattr",
+                        "podman",
+                        "progressbar2",
+                    ]
+                ),
             ]
-        )
-        res = _execute(cmd)
-        if res:
-            print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-            failed = True
+        ),
+    )
 
-    if shutil.which("gofmt") is not None:
-        print("[check] Checking go formatting", file=sys.stderr)
-        cmd = [
-            "gofmt",
-            "-e",
-            *(["-w"] if fix else ["-d"]),
-            "tools/dockerfile2llbjson",
-        ]
-        gofmt_failed = False
-
-        def _onstderr(data: bytes) -> None:
-            nonlocal gofmt_failed
-            gofmt_failed = True
-            bytes_to_stderr(data)
-
-        def _onstdout(data: bytes) -> None:
-            nonlocal gofmt_failed
-            gofmt_failed = True
-            bytes_to_stdout(data)
-
-        res = execute_pipe(*cmd, onstderr=_onstderr, onstdout=_onstdout)
-        if res or gofmt_failed:
-            print(
-                f"[check] Failed: {shlex.join(cmd)}\nStatus code: {res}",
-                file=sys.stderr,
+    def run_cmd(cmd: list[str], cwd: str | None = None) -> tuple[int, str, str]:
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=cwd,
             )
-            failed = True
+        except OSError as exc:
+            return 127, "", f"{shlex.join(cmd)}: {exc}\n"
+        return proc.returncode, proc.stdout, proc.stderr
 
-    if shutil.which("go") is not None:
-        cwd = os.getcwd()
-        print("[check] Analyzing go code", file=sys.stderr)
-        cmds: list[list[str]] = [["go", "vet"]]
-        if fix:
-            cmds.insert(0, ["go", "mod", "tidy"])
-
-        for cmd in cmds:
-            command = shlex.join(cmd)
-            os.chdir("tools/dockerfile2llbjson")
-            res = _execute(command)
-            os.chdir(cwd)
-            if res:
-                print(
-                    f"[check] Failed: {command}\nStatus code: {res}",
-                    file=sys.stderr,
-                )
-                failed = True
-
-    if shutil.which("actionlint") is not None:
-        print("[check] Checking github actions", file=sys.stderr)
-        cmd = shlex.join(["actionlint"])
-        res = _execute(cmd)
-        if res:
-            print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-            failed = True
-
-    if shutil.which("shfmt") is not None:
-        print("[check] Checking bash formatting", file=sys.stderr)
-        bash_files: list[str] = []
+    bash_files: list[str] = []
+    if shutil.which("shfmt"):
         for root, _, files in os.walk("overlay"):
             for name in files:
                 path = os.path.join(root, name)
@@ -244,135 +220,141 @@ def command(args: Namespace) -> None:
 
                 bash_files.append(path)
 
-        if bash_files:
-            cmd = ["shfmt", "-i=2"] + (["-w"] if fix else ["-d"]) + bash_files
-            shfmt_failed = False
+    Task = tuple[str, Callable[[], tuple[bool, str]]]
 
-            def _onstderr(data: bytes) -> None:
-                nonlocal shfmt_failed
-                shfmt_failed = True
-                bytes_to_stderr(data)
+    def cmd_task(
+        name: str,
+        cmd: list[str],
+        cwd: str | None = None,
+    ) -> Task:
+        def task() -> tuple[bool, str]:
+            res, stdout, stderr = run_cmd(cmd, cwd)
+            return bool(res), f"{shlex.join(cmd)} exited with {res}\n{stdout}{stderr}"
 
-            def _onstdout(data: bytes) -> None:
-                nonlocal shfmt_failed
-                shfmt_failed = True
-                bytes_to_stdout(data)
+        return name, task
 
-            res = execute_pipe(*cmd, onstderr=_onstderr, onstdout=_onstdout)
-            if res or shfmt_failed:
-                print(
-                    f"[check] Failed: {shlex.join(cmd)}\nStatus code: {res}",
-                    file=sys.stderr,
+    def regen_task(name: str, check: list[str], update: list[str]) -> Task:
+        def task() -> tuple[bool, str]:
+            res, stdout, stderr = run_cmd(check)
+            if res != 2:
+                return (
+                    bool(res),
+                    f"{shlex.join(check)} exited with {res}\n{stdout}{stderr}",
                 )
-                failed = True
 
-    print("[check] Setting up venv", file=sys.stderr)
-    if not os.path.exists(".venv/bin/activate"):
-        chronic("python", "-m", "venv", "--system-site-packages", ".venv")
+            if not fix:
+                return True, f"{name} is out of date"
 
-    chronic(
-        "bash",
-        "-ec",
-        ";".join(
+            res, stdout, stderr = run_cmd(update)
+            return (
+                bool(res),
+                f"{shlex.join(update)} exited with {res}\n{stdout}{stderr}",
+            )
+
+        return name, task
+
+    def run_tasks(tasks: list[Task], label: str) -> bool:
+        if not tasks:
+            return False
+
+        failed = False
+        print(f"[check] {label}", file=sys.stderr)
+        with ThreadPoolExecutor(max_workers=len(tasks)) as executor:
+            futures = [(name, executor.submit(fn)) for name, fn in tasks]
+            while not all(f.done() for _, f in futures):
+                sleep(0.1)
+
+            for name, future in futures:
+                bad, detail = future.result()
+                if bad:
+                    failed = True
+                    print(f"[check] {name}: FAIL", file=sys.stderr)
+                    print(detail, file=sys.stderr)
+                else:
+                    print(f"[check] {name}: PASS", file=sys.stderr)
+
+        return failed
+
+    fixes: list[Task] = []
+    checks: list[Task] = []
+
+    if shutil.which("gofmt"):
+        fixes.append(cmd_task("gofmt", ["gofmt", "-w", "tools/dockerfile2llbjson"]))
+
+        def gofmt_check() -> tuple[bool, str]:
+            cmd = ["gofmt", "-e", "-d", "tools/dockerfile2llbjson"]
+            res, stdout, stderr = run_cmd(cmd)
+            detail = f"{shlex.join(cmd)} exited with {res}\n{stdout}{stderr}"
+            return bool(res) or bool(stdout) or bool(stderr), detail
+
+        checks.append(("gofmt", gofmt_check))
+
+    if shutil.which("go"):
+        if fix:
+            fixes.append(
+                cmd_task(
+                    "go-mod-tidy", ["go", "mod", "tidy"], "tools/dockerfile2llbjson"
+                )
+            )
+        checks.append(cmd_task("go-vet", ["go", "vet"], "tools/dockerfile2llbjson"))
+
+    if shutil.which("shfmt") and bash_files:
+        fixes.append(cmd_task("shfmt", ["shfmt", "-i=2", "-w", *bash_files]))
+        checks.append(cmd_task("shfmt", ["shfmt", "-i=2", "-d", *bash_files]))
+
+    fixes.append(cmd_task("ruff", [".venv/bin/ruff", "check", "--fix"]))
+    checks.append(cmd_task("ruff", [".venv/bin/ruff", "check"]))
+    checks.append(
+        cmd_task(
+            "basedpyright",
             [
-                "source .venv/bin/activate",
-                "python -m ensurepip",
-                "pip install "
-                + " ".join(
-                    [
-                        "ruff",
-                        "basedpyright",
-                        "requests",
-                        "dbus-python",
-                        "PyGObject",
-                        "pyxattr",
-                        "podman",
-                        "progressbar2",
-                    ]
-                ),
-            ]
-        ),
+                ".venv/bin/basedpyright",
+                "--pythonversion=3.14",
+                "--pythonplatform=Linux",
+                "--venvpath=.venv",
+                "make.py",
+                _osDir,
+            ],
+        )
     )
-    cmd = shlex.join(
-        [
-            "bash",
-            "-ec",
-            ";".join(
+
+    if shutil.which("niri"):
+        checks.append(
+            cmd_task(
+                "niri",
                 [
-                    "source .venv/bin/activate",
-                    f"ruff check {'--fix' if fix else ''} .",
-                ]
-            ),
-        ]
+                    "niri",
+                    "validate",
+                    "--config=overlay/atomic/usr/share/niri/config.kdl",
+                ],
+            )
+        )
+
+    checks.append(
+        regen_task(
+            "variants-diagram",
+            ["python", "make.py", "variants-diagram", "--check"],
+            ["python", "make.py", "variants-diagram", "--update"],
+        )
     )
-    print("[check] Checking python formatting", file=sys.stderr)
-    res = _execute(cmd)
-    if res:
-        print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-        failed = True
-
-    cmd = shlex.join(
-        [
-            "bash",
-            "-ec",
-            ";".join(
-                [
-                    "source .venv/bin/activate",
-                    shlex.join(
-                        [
-                            "basedpyright",
-                            "--pythonversion=3.14",
-                            "--pythonplatform=Linux",
-                            "--venvpath=.venv",
-                            "make.py",
-                            f"{_osDir}",
-                        ]
-                    ),
-                ]
-            ),
-        ]
+    checks.append(
+        regen_task(
+            "workflow",
+            ["python", "make.py", "workflow", "--check"],
+            ["python", "make.py", "workflow"],
+        )
     )
-    print("[check] Checking python types", file=sys.stderr)
-    res = _execute(cmd)
-    if res:
-        print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-        failed = True
 
-    print("[check] Checking variants diagram", file=sys.stderr)
-    cmd = shlex.join(["python", "make.py", "variants-diagram", "--check"])
-    res = _execute(cmd)
-    if res == 2:
-        print("Variants diagram is out of date", file=sys.stderr)
-        if fix:
-            print("Updating variants diagram...", file=sys.stderr)
-            cmd = shlex.join(["python", "make.py", "variants-diagram", "--update"])
-            res = _execute(cmd)
-            if res:
-                print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-                failed = True
-        else:
-            failed = True
-    elif res:
-        print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-        failed = True
+    # Fix tasks must finish before check tasks, so writers do not race with
+    # readers over the same files.
+    fix_failed = run_tasks(fixes if fix else [], "Applying fixes")
+    failed = run_tasks(checks, "Running checks") or fix_failed
 
-    print("[check] Checking workflow", file=sys.stderr)
-    cmd = shlex.join(["python", "make.py", "workflow", "--check"])
-    res = _execute(cmd)
-    if res == 2:
-        print("Workflow is out of date", file=sys.stderr)
-        if fix:
-            print("Updating workflow...", file=sys.stderr)
-            cmd = shlex.join(["python", "make.py", "workflow"])
-            res = _execute(cmd)
-            if res:
-                print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-                failed = True
-        else:
-            failed = True
-    elif res:
-        print(f"[check] Failed: {cmd}\nStatus code: {res}", file=sys.stderr)
-        failed = True
+    if shutil.which("actionlint"):
+        failed = (
+            run_tasks([cmd_task("actionlint", ["actionlint"])], "Running checks")
+            or failed
+        )
 
     if failed:
         print("[check] One or more checks failed", file=sys.stderr)
