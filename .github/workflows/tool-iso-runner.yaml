@@ -40,12 +40,14 @@ jobs:
           IMAGE_NAME=quay.io/eeems/arkes-builder
           HASH="$(python ./make/hash-iso-runner.py --no-newline)"
           {
+            echo "image=${IMAGE_NAME}"
+            echo "hash=${HASH}"
             if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
               echo "tags=${IMAGE_NAME}:${HASH}"
             else
               echo "tags=${IMAGE_NAME}:iso-runner,${IMAGE_NAME}:${HASH}"
+              echo "alias=iso-runner"
             fi
-            echo "hash=${HASH}"
             echo "missing=$(skopeo list-tags docker://$IMAGE_NAME | jq --arg hash "$HASH" 'any(.Tags[]; . == $hash) | not')"
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -62,3 +64,10 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Advance alias
+        if: ${{ !fromJson(steps.meta.outputs.missing) && github.event_name != 'pull_request' && github.repository == 'Eeems/arkes' }}
+        run: |
+          docker buildx imagetools create \
+            --tag "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.alias }}" \
+            "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.hash }}"
