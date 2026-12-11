@@ -16,10 +16,10 @@ from ..dbus import (
     pull,
     pull_available,
 )
-from ..system import (
+from ..exec import (
     _execute,  # pyright:ignore [reportPrivateUsage]
-    baseImage,
 )
+from ..system import baseImage
 
 kwds = {"help": "Checks for updates to the system"}
 

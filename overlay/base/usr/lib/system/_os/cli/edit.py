@@ -10,12 +10,14 @@ from typing import (
     cast,
 )
 
+from ..exec import (
+    _execute,  # pyright:ignore [reportPrivateUsage]
+)
 from ..podman import (
     context_hash,
     system_hash,
 )
 from ..system import (
-    _execute,  # pyright: ignore[reportPrivateUsage]
     is_root,
     system_kernelCommandLine,
 )

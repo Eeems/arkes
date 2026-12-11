@@ -65,14 +65,15 @@ RUN <<EOT
 EOT
 
 ENV FLET_CLI_NO_RICH_OUTPUT=1
+ENV FLET_VERSION==1.0.5
 
 RUN <<EOT
   set -e
-  uvx flet doctor
+  uvx flet==${FLET_VERSION} doctor
   cd /tmp
-  uvx flet create app
+  uvx flet==${FLET_VERSION} create app
   cd app
-  uvx flet build linux --yes --verbose
+  uvx flet==${FLET_VERSION} build linux --yes --verbose
   cd ..
   rm -rf app
 EOT

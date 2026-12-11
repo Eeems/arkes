@@ -16,6 +16,7 @@ from typing import (
 )
 
 from .. import OS_NAME
+from ..exec import execute
 from ..ostree import (
     commit_export,
     deploy,
@@ -32,7 +33,6 @@ from ..podman import (
 )
 from ..system import (
     baseImage,
-    execute,
     is_root,
 )
 
@@ -216,8 +216,8 @@ def install(
     commit_export(
         branch,
         setup="""
-        rm -f /etc
-        rm -rf /var/*
+        grep -E '[[:space:]]/etc(/|$)' /proc/mounts | awk '{print $2}' | sort -r | xargs -r umount -l
+        rm -rf /etc /var/*
         """,
     )
     deployment = deploy(branch, sysroot)

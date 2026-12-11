@@ -6,7 +6,7 @@ from argparse import ArgumentParser, Namespace
 from collections.abc import Callable
 from typing import Any, cast
 
-from ..system import _execute as __execute  # pyright:ignore [reportPrivateUsage]
+from ..exec import _execute as __execute  # pyright:ignore [reportPrivateUsage]
 
 _execute = cast(Callable[[str], int], __execute)
 

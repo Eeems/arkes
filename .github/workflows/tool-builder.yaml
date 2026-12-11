@@ -40,8 +40,13 @@ jobs:
           HASH="$(python ./make/hash-builder.py --no-newline)"
           echo "unique_tag=${HASH}" >> "$GITHUB_OUTPUT"
           echo "image=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
-          ref=$(python ./make/ref.py "$REF")
-          echo "tags=${IMAGE_NAME}:$ref,${IMAGE_NAME}:${HASH}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            echo "tags=${IMAGE_NAME}:${HASH}" >> "$GITHUB_OUTPUT"
+          else
+            ref=$(python ./make/ref.py "$REF")
+            echo "tags=${IMAGE_NAME}:$ref,${IMAGE_NAME}:${HASH}" >> "$GITHUB_OUTPUT"
+            echo "alias=$ref" >> "$GITHUB_OUTPUT"
+          fi
           echo "missing=$(skopeo list-tags docker://$IMAGE_NAME | jq --arg hash "$HASH" 'any(.Tags[]; . == $hash) | not')" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
         env:
@@ -54,8 +59,15 @@ jobs:
           context: .
           file: tools/builder/Containerfile
           platforms: linux/amd64
-          push: ${{ github.event_name != 'pull_request' && github.repository == 'Eeems/arkes' }}
+          push: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id) && github.repository == 'Eeems/arkes' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Advance alias
+        if: ${{ !fromJson(steps.meta.outputs.missing) && github.event_name != 'pull_request' && github.repository == 'Eeems/arkes' }}
+        run: |
+          docker buildx imagetools create \
+            --tag "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.alias }}" \
+            "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.unique_tag }}"

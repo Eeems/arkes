@@ -18,7 +18,8 @@ from gi.repository import (  # pyright: ignore[reportMissingTypeStubs]
     GLib,  # pyright:ignore [reportUnknownVariableType,reportAttributeAccessIssue]
 )
 
-from ..system import chronic, is_root
+from ..exec import chronic
+from ..system import is_root
 
 
 def register(_: ArgumentParser) -> None:
