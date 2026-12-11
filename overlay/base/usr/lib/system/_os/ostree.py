@@ -21,12 +21,14 @@ from .console import (
     bytes_to_stderr,
     bytes_to_stdout,
 )
-from .system import (
+from .exec import (
     _execute,  # pyright:ignore [reportPrivateUsage]
-    baseImage,
     execute,
+)
+from .filesystem import mount
+from .system import (
+    baseImage,
     is_root,
-    mount,
 )
 
 gi.require_version("OSTree", "1.0")  # pyright: ignore[reportUnknownMemberType]
@@ -94,7 +96,6 @@ def commit_export(
     onstdout: Callable[[bytes], None] = bytes_to_stdout,
     onstderr: Callable[[bytes], None] = bytes_to_stderr,
 ) -> None:
-    from .ostree import ostree_cmd  # noqa: PLC0415
     from .podman import export_stream  # noqa: PLC0415
 
     with export_stream(

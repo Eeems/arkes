@@ -285,7 +285,7 @@ def command(args: Namespace) -> None:
                         "requests",
                         "dbus-python",
                         "PyGObject",
-                        "xattr",
+                        "pyxattr",
                         "podman",
                         "progressbar2",
                     ]

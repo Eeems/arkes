@@ -1,6 +1,6 @@
 import subprocess
 
-from .system import chronic
+from .exec import chronic
 
 
 def getOutputs() -> dict[str, dict[str, str]]:

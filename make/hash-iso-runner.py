@@ -30,9 +30,9 @@ if __name__ == "__main__":
     if "make" in sys.path:
         sys.path.remove("make")
 
-    import _os.system  # pyright: ignore[reportMissingImports]
+    import _os.filesystem  # pyright: ignore[reportMissingImports]
 
-    file_hash = cast(Callable[[str], str], _os.system.file_hash)  # pyright:ignore [reportUnknownMemberType]
+    file_hash = cast(Callable[[str], str], _os.filesystem.file_hash)  # pyright:ignore [reportUnknownMemberType]
 
 else:
     from . import file_hash

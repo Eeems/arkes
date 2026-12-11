@@ -17,6 +17,7 @@ from .. import (
     ROOTFS_PATH,
     SYSTEM_PATH,
 )
+from ..exec import execute
 from ..podman import (
     export,
     podman,
@@ -26,7 +27,6 @@ from ..podman import (
 )
 from ..system import (
     baseImage,
-    execute,
     is_root,
 )
 

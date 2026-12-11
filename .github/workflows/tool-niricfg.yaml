@@ -33,7 +33,14 @@ jobs:
           pip install pyxattr progressbar2
           IMAGE_NAME=quay.io/eeems/arkes-builder
           HASH="$(python ./make/hash-niricfg.py --no-newline)"
-          echo "tags=${IMAGE_NAME}:niricfg,${IMAGE_NAME}:${HASH}" >> "$GITHUB_OUTPUT"
+          echo "image=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "hash=${HASH}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            echo "tags=${IMAGE_NAME}:${HASH}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=${IMAGE_NAME}:niricfg,${IMAGE_NAME}:${HASH}" >> "$GITHUB_OUTPUT"
+            echo "alias=niricfg" >> "$GITHUB_OUTPUT"
+          fi
           echo "missing=$(skopeo list-tags docker://$IMAGE_NAME | jq --arg hash "$HASH" 'any(.Tags[]; . == $hash) | not')" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
@@ -44,8 +51,15 @@ jobs:
           context: .
           file: tools/niricfg/Containerfile
           platforms: linux/amd64
-          push: ${{ github.event_name != 'pull_request' && github.repository == 'Eeems/arkes' }}
+          push: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id) && github.repository == 'Eeems/arkes' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Advance alias
+        if: ${{ !fromJson(steps.meta.outputs.missing) && github.event_name != 'pull_request' && github.repository == 'Eeems/arkes' }}
+        run: |
+          docker buildx imagetools create \
+            --tag "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.alias }}" \
+            "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.hash }}"

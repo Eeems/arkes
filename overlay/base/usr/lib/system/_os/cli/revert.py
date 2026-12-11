@@ -8,7 +8,7 @@ from typing import (
     cast,
 )
 
-from ..system import execute
+from ..exec import execute
 
 kwds = {"help": "Revert the last system upgrade"}
 

@@ -21,7 +21,7 @@ The script `/usr/lib/system/package_layer` invoked during build to install pacma
 _Avoid_: package install, pacman wrapper, install script
 
 **Rootfs**:
-The minimal, archived root filesystem produced by the `rootfs` build stage (`rootfs.Containerfile`). It contains only the base Arch installation, mirrored at a fixed date, and the `dockerfile2llbjson` tool. Every **Variant** ultimately derives from this filesystem.
+The minimal, archived root filesystem produced by the `rootfs` build stage (`rootfs.Containerfile`). Every **Variant** ultimately derives from this filesystem.
 _Avoid_: base, base image, root filesystem
 
 **Set Variant**:
