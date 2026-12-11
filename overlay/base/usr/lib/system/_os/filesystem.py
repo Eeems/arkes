@@ -9,7 +9,7 @@ from glob import iglob
 from hashlib import sha256
 from typing import cast
 
-import xattr  # pyright:ignore [reportMissingTypeStubs]
+import xattr
 
 from .console import (
     bytes_to_stderr,
