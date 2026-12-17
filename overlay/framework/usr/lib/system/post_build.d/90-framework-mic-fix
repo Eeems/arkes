@@ -1,0 +1,29 @@
+#!/bin/bash
+set -e
+
+# Framework 13 AMD laptops have broken UCM profiles for the internal microphone.
+# Disable UCM so WirePlumber falls back to the working analog-stereo profile.
+# Only apply this on actual Framework 13 AMD machines, detected via DMI.
+
+DMI=/sys/class/dmi/id
+
+vendor=$(cat "$DMI/sys_vendor" 2>/dev/null || true)
+[ "$vendor" = "Framework" ] || exit 0
+
+product_name=$(cat "$DMI/product_name" 2>/dev/null || true)
+case "$product_name" in
+*"Laptop 13"*) ;;
+*) exit 0 ;;
+esac
+
+if ! grep -q AuthenticAMD /proc/cpuinfo; then
+  exit 0
+fi
+
+echo "[system] Applying Framework 13 AMD microphone fix"
+mkdir -p /etc/wireplumber/wireplumber.conf.d
+cat >/etc/wireplumber/wireplumber.conf.d/50-disable-ucm.conf <<'EOF'
+monitor.alsa.properties = {
+  alsa.use-ucm = false
+}
+EOF
