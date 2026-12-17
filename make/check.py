@@ -144,20 +144,19 @@ def command(args: Namespace) -> None:
     )
     if pty is None:
         print("[check] Skipping bash tests (pty module not available)")
+
     else:
-        try:
-            failed = failed or not _assert_run("echo hello", b"hello\r\n")
-            failed = failed or not _assert_run("printf 'a\\nb'", b"a\r\nb")
-            failed = failed or not _assert_run(
-                "printf '\\033[32mhello\\033[0m'", b"hello"
-            )
-            failed = failed or not _assert_run(
-                "printf '\\033[?2004larkes\\033[?2004h'", b"arkes"
-            )
-            failed = failed or not _assert_run("echo -n hello", b"hello")
-            failed = failed or not _assert_run("printf 'hello\\rX'", b"hello\rX")
-        except OSError:
-            print("[check] Skipping bash tests (out of pty devices)")
+        failed = failed or not _assert_run("echo hello", b"hello\r\n")
+        failed = failed or not _assert_run("printf 'a\\nb'", b"a\r\nb")
+        failed = failed or not _assert_run(
+            "printf '\\033[32mhello\\033[0m'", b"hello"
+        )
+        failed = failed or not _assert_run(
+            "printf '\\033[?2004larkes\\033[?2004h'", b"arkes"
+        )
+        failed = failed or not _assert_run("echo -n hello", b"hello")
+        failed = failed or not _assert_run("printf 'hello\\rX'", b"hello\rX")
+
     if failed:
         sys.exit(1)
 
