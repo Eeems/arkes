@@ -8,9 +8,12 @@ from typing import (
     cast,
 )
 
-from . import _os  # pyright: ignore[reportPrivateUsage, reportPrivateLocalImportUsage]
+import _os.system  # pyright:ignore [reportMissingImports]
 
-context_hash = cast(Callable[[bytes], str], _os.podman.context_hash)  # pyright:ignore [reportUnknownMemberType]
+from .__podman import (
+    context_hash,
+)
+
 system_kernelCommandLine = cast(
     Callable[[], str],
     _os.system.system_kernelCommandLine,  # pyright:ignore [reportUnknownMemberType]

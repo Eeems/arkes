@@ -13,10 +13,14 @@ import _os.console  # pyright: ignore[reportMissingImports]
 
 from . import (
     REPO,
+)
+from .__podman import (
     image_exists,
     podman_cmd,
 )
-from .pull import pull
+from .pull import (
+    pull,
+)
 
 
 class ShellCallable(Protocol):

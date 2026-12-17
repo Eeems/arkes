@@ -35,6 +35,8 @@ from . import (
     REPO,
     _osDir,  # pyright: ignore[reportPrivateUsage]
     chronic,
+)
+from .__podman import (
     image_qualified_name,
 )
 from .boot import (

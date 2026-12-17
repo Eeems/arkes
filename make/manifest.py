@@ -5,10 +5,7 @@ from argparse import (
     ArgumentParser,
     Namespace,
 )
-from collections.abc import (
-    Callable,
-    Generator,
-)
+from collections.abc import Generator
 from concurrent.futures import (
     Future,
     as_completed,
@@ -26,20 +23,20 @@ from typing import (
 
 from . import (
     REPO,
-    _os,  # pyright: ignore[reportPrivateUsage, reportPrivateLocalImportUsage]
     bytes_to_stderr,
     chronic,
+    progress_bar,
+)
+from .__podman import (
+    _latest_manifest,  # pyright: ignore[reportPrivateUsage]
     escape_label,
     image_digest_cached,
     image_labels,
     image_tags,
     podman,
     podman_cmd,
-    progress_bar,
 )
 from .config import parse_all_config
-
-_latest_manifest = cast(Callable[[], bool], _os.podman._latest_manifest)  # pyright:ignore [reportUnknownMemberType]
 
 kwds: dict[str, str] = {
     "help": "Generate the manifest image",

@@ -18,6 +18,8 @@ import requests
 from . import (
     BUILDER,
     execute,
+)
+from .__podman import (
     image_qualified_name,
     podman,
     podman_cmd,

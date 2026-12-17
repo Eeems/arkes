@@ -17,12 +17,14 @@ import requests
 
 from . import (
     REPO,
+    is_root,
+)
+from .__podman import (
     image_exists,
     image_hash,
     image_labels,
     image_qualified_name,
     in_system,
-    is_root,
 )
 from .hash import hash
 from .pull import pull

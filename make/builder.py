@@ -10,7 +10,12 @@ from typing import (
     cast,
 )
 
-from . import BUILDER, podman
+from . import (
+    BUILDER,
+)
+from .__podman import (
+    podman,
+)
 
 kwds: dict[str, str] = {
     "help": f"Build the {BUILDER} image",

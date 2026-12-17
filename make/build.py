@@ -18,11 +18,13 @@ from typing import (
 
 from . import (
     REPO,
+    is_root,
+)
+from .__podman import (
     base_images,
     image_exists,
     image_labels,
     in_system_output,
-    is_root,
     podman,
     podman_cmd,
 )

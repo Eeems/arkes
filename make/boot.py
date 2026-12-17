@@ -21,6 +21,8 @@ from typing import (
 from . import (
     BUILDER,
     bytes_to_stdout,
+)
+from .__podman import (
     podman,
     podman_cmd,
 )
