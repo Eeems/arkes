@@ -3,26 +3,23 @@ from argparse import (
     ArgumentParser,
     Namespace,
 )
-from collections.abc import Callable
 from typing import (
     Any,
     Literal,
     cast,
 )
 
-import _os  # pyright: ignore[reportMissingImports]
-from podman import PodmanClient
-
 from . import (
     REPO,
+    is_root,
+)
+from .__podman import (
     _image_digests_write_cache,  # pyright: ignore[reportPrivateUsage]
+    get_client,
     image_digest,
     image_labels,
-    is_root,
     podman,
 )
-
-get_client = cast(Callable[[], PodmanClient], _os.podman.get_client)  # pyright: ignore[reportUnknownMemberType]
 
 kwds: dict[str, str] = {
     "help": "Push one or more tags to the remote repository",

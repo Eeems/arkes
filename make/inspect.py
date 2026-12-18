@@ -3,17 +3,17 @@ from argparse import (
     ArgumentParser,
     Namespace,
 )
-from collections.abc import Callable
 from typing import (
     Any,
     cast,
 )
 
-import _os  # pyright: ignore[reportMissingImports]
-
-from . import REPO
-
-image_info = cast(Callable[[str, bool], dict[str, object]], _os.podman.image_info)  # pyright:ignore [reportUnknownMemberType]
+from . import (
+    REPO,
+)
+from .__podman import (
+    image_info,
+)
 
 kwds: dict[str, str] = {
     "help": "Return the JSON manifest of an image",

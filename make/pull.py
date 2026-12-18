@@ -3,17 +3,18 @@ from argparse import (
     ArgumentParser,
     Namespace,
 )
-from collections.abc import Callable
 from typing import (
     Any,
     cast,
 )
 
-import _os.podman  # pyright:ignore [reportMissingImports]
-
-from . import REPO, is_root
-
-pull = cast(Callable[[str], None], _os.podman.pull)  # pyright:ignore [reportUnknownMemberType]
+from . import (
+    REPO,
+    is_root,
+)
+from .__podman import (
+    pull,
+)
 
 kwds: dict[str, str] = {
     "help": "Pull one or more tags from the remote repository",

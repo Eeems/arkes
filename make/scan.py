@@ -11,8 +11,10 @@ from typing import (
 
 from . import (
     REPO,
-    in_system,
     is_root,
+)
+from .__podman import (
+    in_system,
 )
 
 kwds: dict[str, str] = {

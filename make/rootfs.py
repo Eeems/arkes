@@ -9,9 +9,15 @@ from typing import (
     cast,
 )
 
-from . import is_root
-from .build import build
-from .push import push
+from . import (
+    is_root,
+)
+from .build import (
+    build,
+)
+from .push import (
+    push,
+)
 
 kwds: dict[str, str] = {
     "help": "Export the rootfs for a variant",

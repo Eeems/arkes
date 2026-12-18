@@ -12,11 +12,13 @@ from typing import (
 
 from . import (
     REPO,
-    image_exists,
-    image_labels,
 )
 from . import (
     file_hash as _file_hash,
+)
+from .__podman import (
+    image_exists,
+    image_labels,
 )
 from .config import parse_config
 

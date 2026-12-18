@@ -10,7 +10,9 @@ from typing import (
     cast,
 )
 
-from . import parse_containerfile
+from .__podman import (
+    parse_containerfile,
+)
 
 kwds: dict[str, str] = {
     "help": "Parse a Containerfile and return the LLB",
