@@ -111,7 +111,7 @@ def command(args: Namespace) -> None:
 
     data = cast(
         dict[str, dict[str, str | float | int]],
-        json.loads(subprocess.check_output(["wego", "-f", "json", "-jsn-no-indent"])),
+        json.loads(subprocess.check_output(["wego", "-f", "json", "-json-no-indent"])),
     )
     current = data["Current"]
     icon = WEATHER_ICON[cast(int, current["Code"])]
@@ -135,7 +135,7 @@ def command(args: Namespace) -> None:
     print(f"Wind: {icon} {windspeed} km/h", end="\r")
     humidity = int(cast(str, current["Humidity"]))
     print(f"Humidity: {humidity}%", end="\r")
-    precipitation = round(float(current["PrecipM"]), 1)
+    precipitation = round(float(current.get("PrecipM", 0) or 0), 1)
     print(f"Precipitation:  {precipitation}mm", end="")
     # TODO display pressure and uv index
 
