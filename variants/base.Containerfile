@@ -92,7 +92,8 @@ RUN <<EOT
     os-daemon.service \
     os-checkupdates.timer \
     systemd-timesyncd.service \
-    pacman-initialize.service
+    pacman-initialize.service \
+    fstrim.timer
   mkdir -p /var/lib/system
   chmod 400 /etc/sudoers
   chmod 644 /etc/pam.d/sudo{,-i}
