@@ -97,3 +97,4 @@ RUN <<EOT
   chmod 400 /etc/sudoers
   chmod 644 /etc/pam.d/sudo{,-i}
 EOT
+    fstrim.timer \\
