@@ -357,6 +357,7 @@ def command(args: Namespace) -> None:
                 "      --tmpfs /tmp",
                 "      --tmpfs /run",
                 "      --userns=host",
+                "      --cgroupns=host",
                 "      --volume=/:/run/host",
                 "  steps:",
                 "    - name: Checkout the repository",

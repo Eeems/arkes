@@ -66,6 +66,7 @@ def command(args: Namespace) -> None:
             "--tmpfs=/tmp",
             "--tmpfs=/run",
             "--userns=host",
+            "--cgroupns=host",
             "--volume=/:/run/host",
             "--env=HOME=/github/home",
             "--env=GITHUB_ACTIONS=true",
