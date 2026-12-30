@@ -100,7 +100,9 @@ EOT
 RUN systemctl enable \
   greetd.service \
   udisks2.service \
-  cups.socket
+  cups.socket \
+  bootvine.service \
+  bootvine-shutdown.service
 
 COPY overlay/atomic /
 
