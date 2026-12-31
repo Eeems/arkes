@@ -61,13 +61,7 @@ RUN <<EOT
     distroshelf \
     pwvucontrol \
     wego \
-    prelockd \
-    --rm \
-    distroshelf-debug \
-    pwvucontrol-debug \
-    overskride-debug \
-    syshud-debug \
-    wego-debug
+    prelockd
   echo "[system] Removing gnome-session"
   rm \
     /usr/share/wayland-sessions/gnome.desktop \

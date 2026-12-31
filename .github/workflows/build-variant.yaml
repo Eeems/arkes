@@ -110,8 +110,10 @@ jobs:
       - name: Pacman cache
         uses: actions/cache/restore@v5
         with:
-          key: pacman-build-${{ inputs.variant }}-${{ github.head_ref || github.ref_name }}
+          key: "pacman-build-${{ inputs.variant }}:${{ github.head_ref || github.ref_name }}"
           path: /var/cache/pacman
+          restore-keys: |
+            "pacman-build-${{ inputs.variant }}:"
 
       - name: Build
         id: build
@@ -194,7 +196,7 @@ jobs:
       - name: Pacman cache
         uses: ./.github/actions/pacman-cache-update
         with:
-          key: pacman-build-${{ inputs.variant }}-${{ github.head_ref || github.ref_name }}
+          key: "pacman-build-${{ inputs.variant }}:${{ github.head_ref || github.ref_name }}"
 
       - name: Save manifest cache
         uses: ./.github/actions/manifest-cache-update
