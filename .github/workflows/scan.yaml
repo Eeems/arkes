@@ -106,8 +106,10 @@ jobs:
       - name: Pacman cache
         uses: actions/cache/restore@v5
         with:
-          key: pacman-scan-${{ inputs.variant }}-${{ github.head_ref || github.ref_name }}
+          key: "pacman-scan-${{ inputs.variant }}:${{ github.head_ref || github.ref_name }}"
           path: /var/cache/pacman
+          restore-keys: |
+            "pacman-scan-${{ inputs.variant }}:"
 
       - name: Scan container
         uses: ./.github/actions/run-with-podman-service
@@ -122,7 +124,7 @@ jobs:
       - name: Pacman cache
         uses: ./.github/actions/pacman-cache-update
         with:
-          key: pacman-scan-${{ inputs.variant }}-${{ github.head_ref || github.ref_name }}
+          key: "pacman-scan-${{ inputs.variant }}:${{ github.head_ref || github.ref_name }}"
 
       - name: Upload Scan results to GitHub Security tab
         if: inputs.push

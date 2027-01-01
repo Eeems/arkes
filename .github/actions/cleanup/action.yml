@@ -10,6 +10,8 @@ runs:
   steps:
     - name: Free up space
       shell: bash
+      env:
+        RUNNER_DEBUG: ${{ runner.debug }}
       run: |
         chroot ${{ inputs.root }} /bin/bash -x <<'EOF'
           df -h
@@ -22,18 +24,23 @@ runs:
           export DEBIAN_FRONTEND="noninteractive"
           sudo apt-get autoremove -y
           sudo apt-get autoclean -y
-          sudo rm -vrf \
-            /usr/lib/jvm \
-            /usr/share/dotnet \
-            /usr/share/swift \
-            /usr/local/.ghcup \
-            /usr/local/julia* \
-            /usr/local/lib/android \
-            /usr/local/share/chromium \
-            /opt/microsoft /opt/google \
-            /opt/az \
-            /usr/local/share/powershell \
-          | wc -l
+          paths=(
+            /usr/lib/jvm
+            /usr/share/dotnet
+            /usr/share/swift
+            /usr/local/.ghcup
+            /usr/local/julia*
+            /usr/local/lib/android
+            /usr/local/share/chromium
+            /opt/microsoft /opt/google
+            /opt/az
+            /usr/local/share/powershell
+          )
+          if [ -n "${RUNNER_DEBUG:-}" ]; then
+            rm -vrf "${paths[@]}" | wc -l
+          else
+            rm -rf "${paths[@]}"
+          fi
           echo
           df -h
         EOF

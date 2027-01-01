@@ -33,7 +33,7 @@ runs:
               oci-archive:$tar:$name
           fi
           digest=$(skopeo inspect --format='{{.Digest}}' oci-archive:$tar:$name)
-          zstd --rm -o $zstd $tar
+          zstd -T0 --rm -o $zstd $tar
           echo "outputs<<EOF" >> $GITHUB_OUTPUT
           echo "{" >> $GITHUB_OUTPUT
           echo "\"path\":\"$zstd\"" >> $GITHUB_OUTPUT

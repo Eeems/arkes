@@ -18,6 +18,7 @@ for pkgref in "$@"; do
       /tmp/src
   else
     chronic sudo -u aur git clone \
+      --depth=1 \
       --branch "$package" \
       --single-branch \
       https://github.com/archlinux/aur.git \
@@ -28,7 +29,7 @@ for pkgref in "$@"; do
     #   /tmp/src
   fi
   cd /tmp/src
-  sudo -u aur chronic makepkg \
+  chronic sudo -u aur makepkg \
     --noconfirm \
     --needed \
     --syncdeps \
