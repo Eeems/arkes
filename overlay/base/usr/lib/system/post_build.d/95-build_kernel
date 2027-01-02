@@ -4,6 +4,58 @@ set -e
 echo "[system] Building DKMS modules"
 arch=$(uname --machine)
 shopt -s nullglob
+dkms_cache=/var/cache/dkms
+mkdir -p "$dkms_cache"
+dkms_conf=/etc/dkms/framework.conf.d/arkes-cache.conf
+mkdir -p /etc/dkms/framework.conf.d
+echo "dkms_tree=\"$dkms_cache\"" >"$dkms_conf"
+trap 'rm -f "$dkms_conf"' EXIT
+
+source_digest() {
+  (
+    cd "$1"
+    find -L . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1
+  )
+}
+
+# Drop cached builds whose source package is no longer installed
+for moddir in "$dkms_cache"/*; do
+  if [ ! -d "$moddir" ] || [ -L "$moddir" ]; then
+    continue
+  fi
+  for entry in "$moddir"/*; do
+    if [ -L "$entry" ]; then
+      if [ ! -e "$entry" ]; then
+        rm -f "$entry"
+      fi
+      continue
+    fi
+    if [ ! -d "$entry" ]; then
+      continue
+    fi
+    if [ "$(basename "$entry")" = "original_module" ]; then
+      continue
+    fi
+    if [ ! -f "$entry/source/dkms.conf" ]; then
+      rm -rf "$entry"
+      continue
+    fi
+    digest="$(source_digest "$entry/source")"
+    if [ "$(cat "$entry/.arkes-source-sha256" 2>/dev/null)" != "$digest" ]; then
+      rm -rf "$entry"
+    fi
+  done
+  for link in "$moddir"/kernel-*; do
+    if [ ! -L "$link" ]; then
+      continue
+    fi
+    target="$(readlink "$link")"
+    ver="${target%%/*}"
+    if [ ! -d "$moddir/$ver" ]; then
+      rm -f "$link"
+    fi
+  done
+done
 configs=(/usr/src/**/dkms.conf)
 shopt -u nullglob
 i=0
@@ -19,6 +71,8 @@ while [ $i -lt ${#configs[@]} ]; do
     chronic dkms build -m "$name" -v "$ver" -k "$kernel"
     chronic dkms install --force -m "$name" -v "$ver" -k "$kernel"
   done
+  mkdir -p "$dkms_cache/$name/$ver"
+  source_digest "/usr/src/$dirname" >"$dkms_cache/$name/$ver/.arkes-source-sha256"
 done
 
 echo "[system] Populating /etc/system/commandline"

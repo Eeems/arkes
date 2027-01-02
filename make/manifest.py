@@ -33,6 +33,7 @@ from .__podman import (
     image_digest_cached,
     image_labels,
     image_tags,
+    layers_arg,
     podman,
     podman_cmd,
 )
@@ -152,6 +153,7 @@ def command(args: Namespace) -> None:
             chronic(
                 podman_cmd(
                     "build",
+                    layers_arg(),
                     f"--tag={image}",
                     f"--file={containerfile}",
                     tmpdir,

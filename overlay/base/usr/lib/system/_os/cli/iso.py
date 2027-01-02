@@ -20,6 +20,7 @@ from .. import (
 from ..exec import execute
 from ..podman import (
     export,
+    layers_arg,
     podman,
     storage_graph_driver,
     storage_graph_root,
@@ -59,18 +60,24 @@ def iso() -> str:
     if not os.path.exists(cache):
         os.makedirs(cache, exist_ok=True)
 
+    dkms_cache = "/var/cache/dkms"
+    if not os.path.exists(dkms_cache):
+        os.makedirs(dkms_cache, exist_ok=True)
+
     uuid = datetime.now().strftime("%Y-%m-%d-%H-%M-%S-00")
     buildImage = baseImage()
 
     os.chdir("/etc/system")
     podman(
         "build",
+        layers_arg(),
         f"--build-arg=UUID={uuid}",
         f"--build-arg=BASE_IMAGE={buildImage}",
         "--cap-add=SYS_ADMIN",
         "--force-rm",
         "--pull=never",
         f"--volume={cache}:{cache}",
+        f"--volume={dkms_cache}:{dkms_cache}",
         f"--tag=system:iso-{uuid}",
         "--file=/etc/system/Isofile",
     )

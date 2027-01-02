@@ -14,6 +14,7 @@ from . import (
     BUILDER,
 )
 from .__podman import (
+    layers_arg,
     podman,
 )
 
@@ -36,6 +37,7 @@ def command(_: Namespace) -> None:
 
     podman(
         "build",
+        layers_arg(),
         f"--tag={BUILDER}",
         *args,
         "--file=tools/builder/Containerfile",

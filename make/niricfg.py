@@ -11,6 +11,7 @@ from . import (
     BUILDER,
 )
 from .__podman import (
+    layers_arg,
     podman,
 )
 
@@ -26,6 +27,7 @@ def register(_: ArgumentParser) -> None:
 def command(_: Namespace) -> None:
     podman(
         "build",
+        layers_arg(),
         f"--tag={BUILDER}:niricfg",
         "--file=tools/niricfg/Containerfile",
         "tools/niricfg",
