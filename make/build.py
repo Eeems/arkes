@@ -25,6 +25,7 @@ from .__podman import (
     image_exists,
     image_labels,
     in_system_output,
+    layers_arg,
     podman,
     podman_cmd,
 )
@@ -95,6 +96,7 @@ def build(target: str, cache: bool = True) -> None:
     with TemporaryDirectory() as gnupg_dir:
         podman(
             "build",
+            layers_arg(),
             f"--tag={build_tag}",
             *[f"--build-arg={k}={v}" for k, v in build_args.items()],
             *[] if cache else ["--no-cache"],
@@ -179,6 +181,7 @@ def build(target: str, cache: bool = True) -> None:
     build_args["BUILD_TAG"] = build_tag
     podman(
         "build",
+        layers_arg(),
         f"--tag={REPO}:{target}",
         *[f"--build-arg={k}={v}" for k, v in build_args.items()],
         "--force-rm",

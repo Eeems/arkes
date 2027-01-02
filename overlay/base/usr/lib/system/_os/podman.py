@@ -70,6 +70,16 @@ def podman_cmd(*args: str) -> list[str]:
     return ["podman", *args]
 
 
+def layers_arg() -> str:
+    enabled = os.environ.get("ENABLE_LAYERS", "0").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    return f"--layers={'true' if enabled else 'false'}"
+
+
 def podman(
     *args: str,
     onstdout: Callable[[bytes], None] = bytes_to_stdout,
@@ -173,6 +183,10 @@ def in_system_cmd(
     if not os.path.exists(cache):
         os.makedirs(cache, exist_ok=True)
 
+    dkms_cache = "/var/cache/dkms"
+    if not os.path.exists(dkms_cache):
+        os.makedirs(dkms_cache, exist_ok=True)
+
     pacman = "/usr/lib/pacman"
     if not os.path.exists(pacman):
         pacman = "/var/lib/pacman"
@@ -184,6 +198,7 @@ def in_system_cmd(
         f"{SYSTEM_PATH}:{SYSTEM_PATH}",
         f"{_ostree}:/sysroot/ostree",
         f"{cache}:{cache}",
+        f"{dkms_cache}:{dkms_cache}",
     ]
     if volumes is not None:
         volume_args += volumes
@@ -196,6 +211,7 @@ def in_system_cmd(
         "--pull=never",
         *[f"--volume={x}" for x in volume_args],
         *[f"--{x}" for x in (flags or [])],
+        f"--env=ENABLE_LAYERS={os.environ.get('ENABLE_LAYERS', '0')}",
         f"--entrypoint={entrypoint}",
         target,
         *args,
@@ -487,6 +503,10 @@ def build(
     if not os.path.exists(cache):
         os.makedirs(cache, exist_ok=True)
 
+    dkms_cache = "/var/cache/dkms"
+    if not os.path.exists(dkms_cache):
+        os.makedirs(dkms_cache, exist_ok=True)
+
     context = os.path.join(SYSTEM_PATH, "context")
     if os.path.exists(context):
         _ = shutil.rmtree(context)
@@ -511,6 +531,7 @@ def build(
 
         podman(
             "build",
+            layers_arg(),
             "--force-rm",
             "--no-hosts",
             "--no-hostname",
@@ -520,6 +541,7 @@ def build(
             "--cap-add=SYS_ADMIN",
             *[f"--build-arg={k}={v}" for k, v in _buildArgs.items()],
             f"--volume={cache}:{cache}",
+            f"--volume={dkms_cache}:{dkms_cache}",
             "--volume=/etc/pacman.d/gnupg:/etc/pacman.d/gnupg",
             f"--file={containerfile}",
             "--format=oci",

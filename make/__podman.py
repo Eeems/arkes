@@ -20,6 +20,7 @@ context_hash = _os.podman.context_hash
 image_info = _os.podman.image_info
 podman = _os.podman.podman
 podman_cmd = _os.podman.podman_cmd
+layers_arg = _os.podman.layers_arg
 image_digest = _os.podman.image_digest
 image_exists = _os.podman.image_exists
 image_qualified_name = _os.podman.image_qualified_name
